@@ -34,6 +34,11 @@ public class Listener {
     private static final double START_FRACTION = 0.35;       // right after a beep, a new one must be >= 35% as loud
     private static final int RECENT_BLOCKS = 50;             // ...for this many blocks (~500 ms)
 
+    // Speaker sleeps 120 ms between elements and 480 ms between letters (120 + 360), but opening a
+    // new audio line for each beep adds ~200 ms of extra silence. Measured: elements ~310-360 ms,
+    // letters ~690 ms. A silence at or above this value (between those) ends a letter and adds a '#'.
+    private static final int LETTER_GAP_MS = 520;
+
     public static void activeListening() throws LineUnavailableException {
         boolean debug = false;
         int mixerIndex = -1;
@@ -60,6 +65,7 @@ public class Listener {
         StringBuilder pattern = new StringBuilder();
         double lastBeepPeak = 0;
         long lastBeepEndBlock = -1000;
+        long prevToneEndBlock = -1;   // last block of the previous real beep's tone
 
         while (true) {
             readFully(line, bytes);
@@ -122,9 +128,22 @@ public class Listener {
                     long durationMs = (lastToneBlock - beepStartBlock + 1) * BLOCK_MS;
                     if (durationMs >= MIN_BEEP_MS) {
                         String type = durationMs >= dashThresholdMs ? "DASH (-)" : "DOT (.)";
-                        System.out.printf("[%6.2fs] %s  (%d ms)%n",
-                                beepStartBlock * BLOCK_MS / 1000.0, type, durationMs);
+
+                        // Silence between the end of the previous beep and the start of this one.
+                        boolean hasPrevious = pattern.length() > 0 && prevToneEndBlock >= 0;
+                        long gapMs = hasPrevious ? (beepStartBlock - prevToneEndBlock - 1) * BLOCK_MS : -1;
+                        boolean newLetter = hasPrevious && gapMs >= LETTER_GAP_MS;
+
+                        System.out.printf("[%6.2fs] %s  (%d ms)%s%n",
+                                beepStartBlock * BLOCK_MS / 1000.0, type, durationMs,
+                                hasPrevious ? "  gap before: " + gapMs + " ms" + (newLetter ? "  -> new letter" : "") : "");
+
+                        if (newLetter) {
+                            pattern.append(' ');
+                        }
                         pattern.append(durationMs >= dashThresholdMs ? '-' : '.');
+
+                        prevToneEndBlock = lastToneBlock;
                         lastBeepPeak = beepPeak;
                         lastBeepEndBlock = blockIndex;
                     }

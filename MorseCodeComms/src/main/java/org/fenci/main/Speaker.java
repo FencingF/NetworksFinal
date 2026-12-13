@@ -19,24 +19,27 @@ public class Speaker {
     public static void main(String[] args) throws LineUnavailableException, InterruptedException {
         initiateDictionary();
 
-        sayWord("Hello");
+        sayString("H H HH");
     }
 
-    public static void sayWord(String word) throws LineUnavailableException, InterruptedException {
+    public static void sayString(String word) throws LineUnavailableException, InterruptedException {
         List<String[]> wordPattern = getPatternForWord(word.toUpperCase());
+        System.out.println(wordPattern.size());
         for (String[] letterPattern : wordPattern) {
             for (int i = 0; i < letterPattern.length; i++) {
+                System.out.println(letterPattern[i]);
                 if (Objects.equals(letterPattern[i], ".")) {
                     beepDot();
                     Thread.sleep(120); //Between elements of letter
                 } else if (Objects.equals(letterPattern[i], "-")) {
                     beepDash();
                     Thread.sleep(120); //Between elements of letter
+                } else if (Objects.equals(letterPattern[i], "#")) {
+                    Thread.sleep(840); //Between words
                 }
             }
             Thread.sleep(360); //Between letters
         }
-        Thread.sleep(840); //Between words
     }
 
     private static List<String[]> getPatternForWord(String word) {
@@ -117,5 +120,7 @@ public class Speaker {
         dictionary.put("7", new String[] {"-", "-", ".", ".", "."});
         dictionary.put("8", new String[] {"-", "-", "-", ".", "."});
         dictionary.put("9", new String[] {"-", "-", "-", "-", "."});
+
+        dictionary.put(" ", new String[] {"#"}); //custom space character
     }
 }
