@@ -29,27 +29,15 @@ public class Listener {
 
     private static final int DASH_THRESHOLD_MS = 240;
 
+    private static final int END_OF_MESSAGE_MS = 2500;      // this much silence after the last beep finishes a message
     private static final int MIN_BEEP_MS = 90;               // anything shorter is an echo ghost, not a real dot
     private static final double START_FRACTION = 0.35;       // right after a beep, a new one must be >= 35% as loud
     private static final int RECENT_BLOCKS = 50;             // ...for this many blocks (~500 ms)
 
-    public static void main(String[] args) throws LineUnavailableException {
+    public static void activeListening() throws LineUnavailableException {
         boolean debug = false;
         int mixerIndex = -1;
         int dashThresholdMs = DASH_THRESHOLD_MS;
-        for (int a = 0; a < args.length; a++) {
-            String arg = args[a];
-            if (arg.equals("--list")) {
-                listInputs();
-                return;
-            } else if (arg.equals("--debug")) {
-                debug = true;
-            } else if (arg.equals("--threshold") && a + 1 < args.length) {
-                dashThresholdMs = Integer.parseInt(args[++a]);
-            } else {
-                try { mixerIndex = Integer.parseInt(arg); } catch (NumberFormatException ignored) { }
-            }
-        }
 
         AudioFormat format = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
         TargetDataLine line = openLine(format, mixerIndex);
@@ -69,6 +57,7 @@ public class Listener {
         double noiseFloor = 0;
         double beepPeak = 0;
         boolean announced = false;
+        StringBuilder pattern = new StringBuilder();
         double lastBeepPeak = 0;
         long lastBeepEndBlock = -1000;
 
@@ -97,8 +86,7 @@ public class Listener {
             boolean toneDetected = toneAmp > threshold && ratio > MIN_TONE_RATIO;
 
             if (debug && blockIndex % 10 == 0) {
-                System.out.printf("  [debug] tone=%.1f  threshold=%.1f  rms=%.1f  ratio=%.2f%n",
-                        toneAmp, threshold, rms, ratio);
+                System.out.printf("  [debug] tone=%.1f  threshold=%.1f  rms=%.1f  ratio=%.2f%n", toneAmp, threshold, rms, ratio);
             }
 
             if (!inBeep) {
@@ -136,6 +124,7 @@ public class Listener {
                         String type = durationMs >= dashThresholdMs ? "DASH (-)" : "DOT (.)";
                         System.out.printf("[%6.2fs] %s  (%d ms)%n",
                                 beepStartBlock * BLOCK_MS / 1000.0, type, durationMs);
+                        pattern.append(durationMs >= dashThresholdMs ? '-' : '.');
                         lastBeepPeak = beepPeak;
                         lastBeepEndBlock = blockIndex;
                     }
@@ -144,6 +133,12 @@ public class Listener {
                     offCount = 0;
                 }
             }
+            // After enough silence following the last beep, output the whole pattern.
+            if (!inBeep && pattern.length() > 0 && (blockIndex - lastBeepEndBlock) * BLOCK_MS >= END_OF_MESSAGE_MS) {
+                System.out.println("Result: " + pattern);
+                pattern.setLength(0);
+            }
+
             blockIndex++;
         }
     }
