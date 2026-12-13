@@ -19,7 +19,24 @@ public class Speaker {
     public static void main(String[] args) throws LineUnavailableException, InterruptedException {
         initiateDictionary();
 
-        sayWord("Hello");
+        sayWord("Ab");
+//        beepDot();
+//        Thread.sleep(120);
+//        beepDot();
+//        Thread.sleep(120);
+//        beepDot();
+//        Thread.sleep(120);
+//        beepDot();
+//        Thread.sleep(120);
+//
+//        beepDash();
+//        Thread.sleep(120);
+//        beepDash();
+//        Thread.sleep(120);
+//        beepDash();
+//        Thread.sleep(120);
+//        beepDash();
+//        Thread.sleep(120);
     }
 
     public static void sayWord(String word) throws LineUnavailableException, InterruptedException {
