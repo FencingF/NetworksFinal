@@ -1,6 +1,8 @@
 package org.fenci.main;
 
 import javax.sound.sampled.*;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Listens to a microphone, detects the 800 Hz beeps produced by Speaker,
@@ -14,6 +16,8 @@ import javax.sound.sampled.*;
  *   Listener --threshold 200    -> beeps this many ms or longer count as dashes (default 240)
  */
 public class Listener {
+
+    public static List<String> patternsToTranslate = new ArrayList<>();
 
     private static final float SAMPLE_RATE = 44100f;
     private static final double TARGET_FREQUENCY = 800.0;   // must match Speaker
@@ -38,6 +42,11 @@ public class Listener {
     // new audio line for each beep adds ~200 ms of extra silence. Measured: elements ~310-360 ms,
     // letters ~690 ms. A silence at or above this value (between those) ends a letter and adds a '#'.
     private static final int LETTER_GAP_MS = 520;
+
+    // Between words Speaker sleeps 120 + 360 + 840 + 360 = 1680 ms (the '#' space adds its own
+    // 840 ms plus a 360 ms letter pause), so ~1880 ms measured. A silence at or above this value
+    // (between ~690 ms for letters and ~1880 ms for words) ends a word and adds a '/'.
+    private static final int WORD_GAP_MS = 1250;
 
     public static void activeListening() throws LineUnavailableException {
         boolean debug = false;
@@ -132,13 +141,16 @@ public class Listener {
                         // Silence between the end of the previous beep and the start of this one.
                         boolean hasPrevious = pattern.length() > 0 && prevToneEndBlock >= 0;
                         long gapMs = hasPrevious ? (beepStartBlock - prevToneEndBlock - 1) * BLOCK_MS : -1;
-                        boolean newLetter = hasPrevious && gapMs >= LETTER_GAP_MS;
+                        boolean newWord = hasPrevious && gapMs >= WORD_GAP_MS;
+                        boolean newLetter = hasPrevious && !newWord && gapMs >= LETTER_GAP_MS;
 
                         System.out.printf("[%6.2fs] %s  (%d ms)%s%n",
                                 beepStartBlock * BLOCK_MS / 1000.0, type, durationMs,
-                                hasPrevious ? "  gap before: " + gapMs + " ms" + (newLetter ? "  -> new letter" : "") : "");
+                                hasPrevious ? "  gap before: " + gapMs + " ms" + (newWord ? "  -> new word" : newLetter ? "  -> new letter" : "") : "");
 
-                        if (newLetter) {
+                        if (newWord) {
+                            pattern.append(" / ");
+                        } else if (newLetter) {
                             pattern.append(' ');
                         }
                         pattern.append(durationMs >= dashThresholdMs ? '-' : '.');
@@ -155,6 +167,7 @@ public class Listener {
             // After enough silence following the last beep, output the whole pattern.
             if (!inBeep && pattern.length() > 0 && (blockIndex - lastBeepEndBlock) * BLOCK_MS >= END_OF_MESSAGE_MS) {
                 System.out.println("Result: " + pattern);
+                patternsToTranslate.add(String.valueOf(pattern));
                 pattern.setLength(0);
             }
 

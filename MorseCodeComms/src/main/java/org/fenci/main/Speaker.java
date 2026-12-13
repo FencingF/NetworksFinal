@@ -14,12 +14,14 @@ public class Speaker {
 //- 360 ms silence = Between letters
 //- 840 ms silence = Between words
 
-    private static Map<String, String[]> dictionary = new HashMap<>();
+    public static final Map<String, String[]> dictionary = new HashMap<>();
+
+    static {
+        initiateDictionary();
+    }
 
     public static void main(String[] args) throws LineUnavailableException, InterruptedException {
-        initiateDictionary();
-
-        sayString("H H HH");
+        sayString("Skib Di");
     }
 
     public static void sayString(String word) throws LineUnavailableException, InterruptedException {
