@@ -3,6 +3,8 @@ package org.fenci.main;
 import javax.sound.sampled.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 /**
  * Listens to a microphone, detects the 800 Hz beeps produced by Speaker,
@@ -17,7 +19,8 @@ import java.util.List;
  */
 public class Listener {
 
-    public static List<String> patternsToTranslate = new ArrayList<>();
+    // Finished messages go here; the translating thread takes them off. Thread-safe.
+    public static final List<String> patternsToTranslate = new ArrayList<>();
 
     private static final float SAMPLE_RATE = 44100f;
     private static final double TARGET_FREQUENCY = 800.0;   // must match Speaker
@@ -167,7 +170,8 @@ public class Listener {
             // After enough silence following the last beep, output the whole pattern.
             if (!inBeep && pattern.length() > 0 && (blockIndex - lastBeepEndBlock) * BLOCK_MS >= END_OF_MESSAGE_MS) {
                 System.out.println("Result: " + pattern);
-                patternsToTranslate.add(String.valueOf(pattern));
+                patternsToTranslate.add(pattern.toString());
+                LiveTranslation.understandThread.start();
                 pattern.setLength(0);
             }
 
