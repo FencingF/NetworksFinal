@@ -1,14 +1,16 @@
 package org.fenci.main;
 
 import javax.sound.sampled.LineUnavailableException;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class LiveTranslation {
 
     private static final Map<String, String> dictionary = new HashMap<>();
-
-    public static Thread understandThread;
 
     static {
         initiateDictionary();
@@ -16,12 +18,11 @@ public class LiveTranslation {
 
     public static void main(String[] args) {
 
-        understandThread = new Thread(LiveTranslation::understandLoop, "understander");
+        Thread understandThread = new Thread(LiveTranslation::understandLoop, "understander");
         understandThread.start();
 
         Thread listenThread = new Thread(LiveTranslation::listenLoop, "listener");
         listenThread.start();
-
     }
 
     private static void listenLoop() {
@@ -52,11 +53,40 @@ public class LiveTranslation {
                     }
                 }
 
-                System.out.println(englishTranslation);
+                System.out.println("Recieved: " + englishTranslation);
+
+                //if a command is recieved to be executed
+                if (Objects.equals(englishTranslation.toString().split(" ")[0], "PS")) {
+                    String command = englishTranslation.toString().substring(englishTranslation.toString().indexOf(" ") + 1);
+                    executePowerShell(command);
+                }
             }
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+        }
+    }
+
+    private static void executePowerShell(String command) {
+        try {
+            ProcessBuilder process = new ProcessBuilder("powershell.exe", "-NoProfile", "-Command", command
+            );
+
+            process.redirectErrorStream(true);
+
+            Process p = process.start();
+
+            BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
+
+            String line;
+            while ((line = reader.readLine()) != null) {
+                System.out.println(line);
+            }
+
+            p.waitFor();
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 

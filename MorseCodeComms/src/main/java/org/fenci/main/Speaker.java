@@ -21,7 +21,7 @@ public class Speaker {
     }
 
     public static void main(String[] args) throws LineUnavailableException, InterruptedException {
-        sayString("yo");
+        sayString("PS START CHROME");
     }
 
     public static void sayString(String word) throws LineUnavailableException, InterruptedException {
