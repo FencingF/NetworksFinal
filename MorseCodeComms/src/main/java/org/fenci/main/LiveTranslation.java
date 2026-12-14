@@ -1,16 +1,10 @@
 package org.fenci.main;
 
 import javax.sound.sampled.LineUnavailableException;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
 
 public class LiveTranslation {
-
-    private static final BlockingQueue<Long> beepQueue = new LinkedBlockingQueue<>();
 
     private static final Map<String, String> dictionary = new HashMap<>();
 
@@ -23,6 +17,7 @@ public class LiveTranslation {
     public static void main(String[] args) {
 
         understandThread = new Thread(LiveTranslation::understandLoop, "understander");
+        understandThread.start();
 
         Thread listenThread = new Thread(LiveTranslation::listenLoop, "listener");
         listenThread.start();
@@ -38,27 +33,29 @@ public class LiveTranslation {
     }
 
     /** Thread 2: runs at the same time, handling beeps as soon as they arrive. */
+
     private static void understandLoop() {
         try {
-            // Sleeps (no CPU use) until the listener finishes a message.
-            //                String pattern = Listener.patternsToTranslate.take();
-            //                System.out.println(pattern);
-//            String pattern = "... -.- .. -... / -.. ..";
-            for (String pattern : Listener.patternsToTranslate.stream().toList()) {
+            while (!Thread.currentThread().isInterrupted()) {
+
+                // Wait until the listener adds a completed message
+                String pattern = Listener.patternsToTranslate.take();
+
                 StringBuilder englishTranslation = new StringBuilder();
+
                 for (String token : pattern.trim().split(" ")) {
                     if (token.equals("/")) {
-                        englishTranslation.append(' ');          // word break
+                        englishTranslation.append(' ');
                     } else {
                         String letter = getStringFromPattern(token.split(""));
-                        englishTranslation.append(letter == null ? "?" : letter);   // "?" = unknown pattern
+                        englishTranslation.append(letter == null ? "?" : letter);
                     }
                 }
-                Listener.patternsToTranslate.remove(pattern);
+
                 System.out.println(englishTranslation);
             }
-        }
-        catch (Exception e) {
+
+        } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
     }

@@ -21,7 +21,7 @@ public class Speaker {
     }
 
     public static void main(String[] args) throws LineUnavailableException, InterruptedException {
-        sayString("The dog that likes to catch frisbees");
+        sayString("yo");
     }
 
     public static void sayString(String word) throws LineUnavailableException, InterruptedException {

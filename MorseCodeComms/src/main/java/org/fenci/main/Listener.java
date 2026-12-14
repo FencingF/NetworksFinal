@@ -20,7 +20,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 public class Listener {
 
     // Finished messages go here; the translating thread takes them off. Thread-safe.
-    public static final List<String> patternsToTranslate = new ArrayList<>();
+    public static final BlockingQueue<String> patternsToTranslate = new LinkedBlockingQueue<>();
 
     private static final float SAMPLE_RATE = 44100f;
     private static final double TARGET_FREQUENCY = 800.0;   // must match Speaker
@@ -168,10 +168,13 @@ public class Listener {
                 }
             }
             // After enough silence following the last beep, output the whole pattern.
-            if (!inBeep && pattern.length() > 0 && (blockIndex - lastBeepEndBlock) * BLOCK_MS >= END_OF_MESSAGE_MS) {
+            if (!inBeep && !pattern.isEmpty() &&
+                    (blockIndex - lastBeepEndBlock) * BLOCK_MS >= END_OF_MESSAGE_MS) {
+
                 System.out.println("Result: " + pattern);
+
                 patternsToTranslate.add(pattern.toString());
-                LiveTranslation.understandThread.start();
+
                 pattern.setLength(0);
             }
 
