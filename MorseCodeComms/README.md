@@ -8,11 +8,11 @@ The computers are able to both send text to each other, and execute commands on 
 
 **For example:**
 
-Listening Computer: .... . .-.. .-.. --- / .-- --- .-. .-.. -..
+Speaking Computer: .... . .-.. .-.. --- / .-- --- .-. .-.. -..
 
 Receiving Computer: Translation: Hello World
 
-Listening Computer: ps start chrome **(Strings that start with "PS" are executed as PowerShell commands)**
+Speaking Computer: "ps start chrome" **(Strings that start with "PS" are executed as PowerShell commands)**
 
 Receiving Computer: \*starts chrome application\*
 
