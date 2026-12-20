@@ -21,7 +21,13 @@ public class Speaker {
     }
 
     public static void main(String[] args) throws LineUnavailableException, InterruptedException {
-        sayString("PS START CHROME");
+        Scanner scanner = new Scanner(System.in);
+        while (true) {
+            System.out.println("Enter a string for power shell commands start with \"ps \": ");
+            String input = scanner.nextLine();
+            sayString(input);
+            Thread.sleep(3000); //In order for the speaker to not start again until the translation is done
+        }
     }
 
     public static void sayString(String word) throws LineUnavailableException, InterruptedException {
@@ -122,6 +128,26 @@ public class Speaker {
         dictionary.put("7", new String[] {"-", "-", ".", ".", "."});
         dictionary.put("8", new String[] {"-", "-", "-", ".", "."});
         dictionary.put("9", new String[] {"-", "-", "-", "-", "."});
+
+        //Custom Punctuation
+        dictionary.put(".", new String[] {".", "-", ".", "-", ".", "-"});
+        dictionary.put(",", new String[] {"-", "-", ".", ".", "-", "-"});
+        dictionary.put("?", new String[] {".", ".", "-", "-", ".", "."});
+        dictionary.put("'", new String[] {".", "-", "-", "-", "-", "."});
+        dictionary.put("!", new String[] {"-", ".", "-", ".", "-", "-"});
+        dictionary.put("/", new String[] {"-", ".", ".", "-", "."});
+        dictionary.put("(", new String[] {"-", ".", "-", "-", "."});
+        dictionary.put(")", new String[] {"-", ".", "-", "-", ".", "-"});
+        dictionary.put("\"", new String[] {".", "-", ".", ".", "-", "."});
+        dictionary.put(":", new String[] {"-", "-", "-", ".", ".", "."});
+        dictionary.put(";", new String[] {"-", ".", "-", ".", "-", "."});
+        dictionary.put("=", new String[] {"-", ".", ".", ".", "-"});
+        dictionary.put("+", new String[] {".", "-", ".", "-", "."});
+        dictionary.put("-", new String[] {"-", ".", ".", ".", ".", "-"});
+        dictionary.put("_", new String[] {".", ".", "-", "-", ".", "-"});
+        dictionary.put("$", new String[] {".", ".", ".", "-", ".", ".", "-"});
+        dictionary.put("@", new String[] {".", "-", "-", ".", "-", "."});
+        dictionary.put("&", new String[] {".", "-", ".", ".", "."});
 
         dictionary.put(" ", new String[] {"#"}); //custom space character
     }

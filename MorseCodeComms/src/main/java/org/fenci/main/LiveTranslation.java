@@ -2,7 +2,6 @@ package org.fenci.main;
 
 import javax.sound.sampled.LineUnavailableException;
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.HashMap;
 import java.util.Map;
@@ -53,7 +52,7 @@ public class LiveTranslation {
                     }
                 }
 
-                System.out.println("Recieved: " + englishTranslation);
+                System.out.println("Received: " + englishTranslation);
 
                 //if a command is recieved to be executed
                 if (Objects.equals(englishTranslation.toString().split(" ")[0], "PS")) {
@@ -132,6 +131,26 @@ public class LiveTranslation {
         dictionary.put("--...", "7");
         dictionary.put("---..", "8");
         dictionary.put("----.", "9");
+
+        // Punctuation
+        dictionary.put(".-.-.-", ".");
+        dictionary.put("--..--", ",");
+        dictionary.put("..--..", "?");
+        dictionary.put(".----.", "'");
+        dictionary.put("-.-.--", "!");
+        dictionary.put("-..-.", "/");
+        dictionary.put("-.--.", "(");
+        dictionary.put("-.--.-", ")");
+        dictionary.put(".-..-.", "\"");
+        dictionary.put("---...", ":");
+        dictionary.put("-.-.-.", ";");
+        dictionary.put("-...-", "=");
+        dictionary.put(".-.-.", "+");
+        dictionary.put("-....-", "-");
+        dictionary.put("..--.-", "_");
+        dictionary.put("...-..-", "$");
+        dictionary.put(".--.-.", "@");
+        dictionary.put(".-...", "&");
 
         dictionary.put("#", " "); // Custom space character
     }
